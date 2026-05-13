@@ -1,0 +1,40 @@
+# ══════════════════════════════════════════════════════════════
+# TaskMaster — Git Ignore Rules
+# Prevents secrets, build artifacts, and environment-specific
+# files from being committed to the repository.
+# ══════════════════════════════════════════════════════════════
+
+# ── Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+venv/
+.venv/
+*.egg
+
+# ── Node.js / Frontend ──────────────────────────────────────
+node_modules/
+dist/
+.vite/
+
+# ── Environment & Secrets ───────────────────────────────────
+.env
+*.key
+*.crt
+certs/
+
+# ── IDE & Editor ────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── OS Files ────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Docker ──────────────────────────────────────────────────
+docker-compose.override.yml

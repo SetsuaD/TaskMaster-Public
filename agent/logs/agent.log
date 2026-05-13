@@ -1,0 +1,6 @@
+2026-05-01 01:18:37 [taskmaster] DEBUG: Log file initialized: C:\Users\Owner\Desktop\antigravity\TaskMaster\agent\logs\agent.log
+2026-05-01 01:18:37 [taskmaster] DEBUG: Log rotation: midnight, keeping 1 backup
+2026-05-01 01:18:49 [taskmaster] DEBUG: Log file initialized: C:\Users\Owner\Desktop\antigravity\TaskMaster\agent\logs\agent.log
+2026-05-01 01:18:49 [taskmaster] DEBUG: Log rotation: midnight, keeping 1 backup
+2026-05-01 01:18:49 [taskmaster.agent] INFO: Test log entry
+2026-05-01 01:18:49 [taskmaster.agent] DEBUG: Debug test entry

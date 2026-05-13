@@ -1,0 +1,75 @@
+# ══════════════════════════════════════════════════════════════
+# TaskMaster C2 — Docker Compose Production Stack
+# Target: Deployment Server (your-user@your-server)
+#
+# Services:
+#   nginx          — Reverse proxy serving dashboard + proxying API/WS
+#   taskmaster_api — FastAPI backend for heartbeats, routing, WebSocket
+#   cloudflared    — Cloudflare tunnel for external access
+#
+# Data persistence:
+#   /dockerdata/taskmaster/certs       — mTLS certificates
+#   /dockerdata/taskmaster/agent_logs  — Uploaded agent log files
+#
+# Usage:
+#   cp .env.example .env && nano .env   # Set secrets
+#   docker compose up -d --build        # Build and deploy
+#   docker compose logs -f              # Watch logs
+#
+# Port mapping:
+#   8090 → nginx (dashboard)
+#   8100 → taskmaster_api (direct API access, avoids Portainer on 8000)
+# ══════════════════════════════════════════════════════════════
+
+services:
+  # ── Nginx Reverse Proxy ──────────────────────────────────
+  # Serves the React frontend as static files and proxies
+  # /api/* and /ws/* routes to the backend API container.
+  nginx:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "8090:80"
+    depends_on:
+      taskmaster_api:
+        condition: service_healthy
+    restart: always
+
+  # ── TaskMaster API Backend ───────────────────────────────
+  # FastAPI application handling agent heartbeats, task routing,
+  # WebSocket dashboard feeds, and configuration sync.
+  taskmaster_api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    volumes:
+      # Bind-mount persistent data to /dockerdata/taskmaster on the host
+      - /dockerdata/taskmaster/certs:/app/certs
+      - /dockerdata/taskmaster/agent_logs:/app/agent_logs
+    ports:
+      # Expose on 8100 to avoid conflict with Portainer on 8000
+      - "8100:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/status"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: always
+
+  # ── Cloudflare Tunnel ────────────────────────────────────
+  # Exposes the stack externally via Cloudflare Zero Trust.
+  # Dashboard routes (configured in Cloudflare dashboard):
+  #   dashboard.example.com       → nginx:80        (dashboard UI)
+  #   api.example.com             → taskmaster_api:8000  (agent API)
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - nginx
+    restart: always

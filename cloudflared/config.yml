@@ -1,0 +1,29 @@
+# ═══════════════════════════════════════════════════════════════
+# Cloudflared Tunnel Configuration
+#
+# NOTE: When using a tunnel TOKEN (cloudflared service install <token>),
+# routing is configured in the Cloudflare Zero Trust Dashboard, NOT here.
+# This file is only used with named tunnel + credentials-file mode.
+#
+# Dashboard routes configured in Cloudflare Zero Trust:
+#   dashboard.example.com        → http://nginx:80          (dashboard)
+#   api.example.com              → http://taskmaster_api:8000  (API)
+#
+# IMPORTANT: Cloudflare tunnel DNS records only support single-level
+# subdomains. "api.dashboard.example.com" is INVALID — use
+# "api.example.com" instead.
+# ═══════════════════════════════════════════════════════════════
+
+tunnel: YOUR_TUNNEL_UUID
+credentials-file: /etc/cloudflared/cert.json
+
+ingress:
+  # Dashboard — served by nginx which hosts the built React frontend
+  - hostname: dashboard.example.com
+    service: http://nginx:80
+  # API — direct to the FastAPI backend container (agents connect here)
+  # NOTE: was "api.dashboard.example.com" — renamed to single-level subdomain
+  - hostname: api.example.com
+    service: http://taskmaster_api:8000
+  # Catch-all — return 404 for unmatched hostnames
+  - service: http_status:404
